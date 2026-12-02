@@ -79,18 +79,57 @@ h1{font-size:clamp(2.6rem,11vw,4.8rem);letter-spacing:-.03em;font-weight:700;mar
 .sw.on{outline:3px solid var(--acc);outline-offset:2px}
 .sw.dyed{border:2px dashed var(--ink)}
 .mood{min-height:120px}
+.top{display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 0;cursor:pointer;color:var(--ink);font:inherit}
+.logo svg{width:42px;height:42px;display:block}
+.brand{font-family:Unbounded,sans-serif;font-weight:700;font-size:1.25rem}
+.hero{margin:10px 0 18px}
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:26px}
+.entry{border:2px solid var(--ink);border-radius:22px;padding:18px;text-align:left;cursor:pointer;color:#240f3a;font:inherit;box-shadow:5px 5px 0 var(--ink);min-height:140px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .15s}
+.entry:hover{transform:translate(-2px,-2px)}
+.entry b{font-family:Unbounded,sans-serif;font-weight:500;font-size:1.05rem;line-height:1.25}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;margin-bottom:12px}
+.plaque{flex:0 0 200px;scroll-snap-align:start;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px;font-size:.92rem}
+.plaque b{display:block;margin:8px 0 4px}
+.pd{display:block;width:22px;height:22px;border-radius:50%;border:2px solid var(--bg)}
+.how{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.how li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.how li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.moodres{border-radius:18px;padding:22px;min-height:150px;color:#fff;margin-bottom:8px}
+.moodres.light{color:#240f3a}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+input[type=date]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+@media(prefers-reduced-motion:reduce){.entry{transition:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Вайбукет</h1>
-  <p class="sub">Букет под ваш вайб. Соберите его сами, выберите настроение или пришлите фото. Флорист покажет результат до доставки.</p>
+  <button class="top" id="homeBtn" aria-label="Вайбукет, на главную"><span class="logo" id="logo"></span><span class="brand">Вайбукет</span></button>
   <nav id="tabs">
+    <button data-tab="home">Главная</button>
     <button data-tab="constructor">Собрать самому</button>
     <button data-tab="mood">По вайбу</button>
     <button data-tab="order">Мой заказ</button>
   </nav>
+
+  <!-- ГЛАВНАЯ -->
+  <section id="home">
+    <div class="hero">
+      <h1>Букет под ваш вайб</h1>
+      <p class="sub">Соберите его сами, выберите настроение или пришлите фото. Флорист покажет результат до доставки.</p>
+    </div>
+    <div class="entries" id="entries"></div>
+    <h2>Что у нас есть</h2>
+    <div class="strip" id="strip"></div>
+    <h2>Как это работает</h2>
+    <ol class="how">
+      <li><b>Выбираете способ</b><br><span class="mute">Конструктор, вайб, свой референс или квиз.</span></li>
+      <li><b>Флорист собирает</b><br><span class="mute">И присылает фото готового букета в чат.</span></li>
+      <li><b>Вы утверждаете</b><br><span class="mute">Нравится: едет курьер. Нет: просите правки.</span></li>
+    </ol>
+  </section>
 
   <!-- ВКЛАДКА 1: конфигуратор -->
   <section id="constructor" class="grid">
@@ -130,6 +169,29 @@ h1{font-size:clamp(2.6rem,11vw,4.8rem);letter-spacing:-.03em;font-weight:700;mar
       <div class="thumbs" id="thumbs"></div>
       <p class="warn" id="moodWarn" role="alert"></p>
       <button class="btn" id="moodMake">Отправить флористу</button>
+      <button class="btn alt" id="moodBuild" disabled style="margin-top:8px">Собрать по этому вайбу в конструкторе</button>
+    </div>
+  </section>
+
+  <!-- КВИЗ -->
+  <section id="quiz" hidden><div class="card" id="quizBox"></div></section>
+
+  <!-- ДОСТАВКА -->
+  <section id="checkout" hidden>
+    <div class="card">
+      <h2>Доставка</h2>
+      <p class="mute" id="coSummary"></p>
+      <label for="coName">Имя получателя</label><input type="text" id="coName" maxlength="60">
+      <label for="coPhone">Телефон получателя</label><input type="text" id="coPhone" inputmode="tel" maxlength="20" placeholder="+7 900 000-00-00">
+      <label for="coAddr">Адрес доставки</label><input type="text" id="coAddr" maxlength="120">
+      <label for="coDate">Дата</label><input type="date" id="coDate">
+      <label for="coTime">Время</label>
+      <select id="coTime"><option>10:00–12:00</option><option>12:00–14:00</option><option>14:00–16:00</option><option>16:00–18:00</option><option>18:00–20:00</option></select>
+      <label for="coCard">Текст открытки (необязательно)</label><textarea id="coCard" rows="3" maxlength="200"></textarea>
+      <label class="chk"><input type="checkbox" id="coAnon"> Не называть получателю, от кого букет</label>
+      <p class="warn" id="coWarn" role="alert"></p>
+      <button class="btn" id="coSubmit">Создать заказ</button>
+      <button class="btn alt" id="coBack" style="margin-top:8px">Назад</button>
     </div>
   </section>
 
@@ -261,7 +323,8 @@ var STATUSES = ['Создан','В сборке','На согласовании'
 
 // ===== 2. СОСТОЯНИЕ (state) =====
 var S = {cart:{}, sel:{}, form:'round', pack:'kraft', packC:'br', tis:'0', tisC:'lp', ribbon:'satin', ribC:'pk'};
-var moodChoice = null, refs = [], order = null, curCat = 'fresh';
+var moodChoice = null, refs = [], order = null, curCat = 'fresh', pending = null;
+var TABS = ['home','constructor','mood','order','quiz','checkout'];
 function colsOf(str){ return str ? str.split(',') : []; }
 function fixDecor(){ // проверяет, что выбранные упаковка, тишью, лента и их цвета существуют
   if(!PACKS[S.pack]) S.pack = 'kraft';
@@ -516,11 +579,126 @@ function attachFile(file){
 
 // ===== 8. ВКЛАДКИ =====
 function go(tab){
-  ['constructor','mood','order'].forEach(function(t){ $(t).hidden = t !== tab; });
+  if(tab === 'checkout' && !pending) tab = 'home';
+  TABS.forEach(function(t){ $(t).hidden = t !== tab; });
+  window.scrollTo(0, 0);
   document.querySelectorAll('#tabs button').forEach(function(b){ b.setAttribute('aria-current', b.dataset.tab === tab ? 'true' : 'false'); });
   if(location.hash !== '#' + tab) location.hash = tab;
   if(tab === 'order') renderOrder();
 }
+
+// ===== 10. ГЛАВНАЯ, РЕЦЕПТЫ ВАЙБОВ, КВИЗ, ДОСТАВКА =====
+// рецепт вайба: форма, состав (цветок|цвет:количество), оформление (упаковка,цвет,тишью,цвет,лента,цвет)
+var RECIPES = {
+  goth:{f:'asym', i:'ros|bd:4,ros|bk:2,ane|pu:2,sal|dg:2', d:'matte,bk,1,bd,velvet,bd'},
+  spring:{f:'round', i:'ros|lp:3,ran|w:2,tul|pk:3,evp|g:2', d:'matte,lp,1,w,satin,pk'},
+  nordic:{f:'round', i:'pam|cr:2,lag|cr:4,gys|w:3,cot|w:2', d:'linen,cr,0,lp,twine,cr'},
+  boho:{f:'spray', i:'pam|br:2,pam|cr:2,lag|cr:3,lag|o:2,kov|cr:2', d:'kraft,br,0,lp,twine,br'},
+  acad:{f:'round', i:'ros|bd:3,pio|bd:2,dia|bd:3,asp|dg:3', d:'felt,br,0,lp,velvet,dg'},
+  coffee:{f:'round', i:'ros|cr:3,rop|pe:2,eus|cr:2,evp|sg:2', d:'linen,cr,1,cr,satin,br'},
+  sunset:{f:'round', i:'ran|co:3,ros|pe:3,eus|lil:2,ger|o:2,euc|sg:2', d:'matte,pk,2,pe,satin,o'},
+  fairy:{f:'spray', i:'gyp|w:3,mat|lil:2,sca|lil:2,fer|g:3,evp|sg:2', d:'kraft,br,1,g,twine,br'},
+  glam:{f:'round', i:'ros|pk:3,gyp|pk:3,eus|pu:2,dia|bl:2', d:'gloss,pk,1,bl,satin,pu'},
+  japan:{f:'round', i:'chr|w:3,ros|lp:2,gyp|w:2,nob|dg:3', d:'matte,w,0,lp,rep,sg'},
+  summer:{f:'round', i:'sun|y:3,ger|o:2,ger|r:1,gyp|bl:2,whe|gd:2', d:'kraft,br,0,lp,twine,br'},
+  night:{f:'spray', i:'ane|pu:3,eus|pu:2,sca|bd:2,gyp|lil:2,euc|sg:2', d:'matte,lil,1,bk,velvet,nb'}
+};
+function applyRecipe(id){ // кладёт вайб в конструктор, дальше можно править руками
+  var r = RECIPES[id]; S.cart = {}; S.sel = {};
+  r.i.split(',').forEach(function(x){ var a = x.split(':'); S.cart[a[0]] = parseInt(a[1], 10); });
+  S.form = r.f; var d = r.d.split(',');
+  S.pack = d[0]; S.packC = d[1]; S.tis = d[2]; S.tisC = d[3]; S.ribbon = d[4]; S.ribC = d[5];
+  fixDecor(); curCat = findFlower(r.i.split('|')[0]).cat;
+  $('form').value = S.form; showWarn(''); save(); draw(); go('constructor');
+}
+function selectMood(id){
+  moodChoice = MOODS.filter(function(m){ return m.id === id; })[0];
+  document.querySelectorAll('#moods .mood').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.id === id ? 'true' : 'false'); });
+  $('moodBuild').disabled = false;
+}
+
+// квиз: подбирает вайб по ответам
+var QUIZ = [
+  {k:'who', q:'Кому дарим?', o:['Маме','Подруге','Любимому человеку','Коллеге','Себе']},
+  {k:'mood', q:'Какое настроение у букета?', o:[['soft','Нежное'],['bold','Дерзкое и драматичное'],['calm','Спокойное и природное'],['bright','Яркое и солнечное']]},
+  {k:'tone', q:'Какие цвета ближе?', o:[['light','Светлые и воздушные'],['dark','Тёмные и глубокие'],['bright','Насыщенные и яркие'],['earth','Тёплые, природные']]},
+  {k:'type', q:'Живые цветы или сухоцветы?', o:[['fresh','Живые'],['dried','Сухоцветы'],['any','Всё равно']]}
+];
+var MATTR = {goth:'bold,dark,fresh', spring:'soft,light,fresh', nordic:'calm,light,dried', boho:'calm,earth,dried', acad:'bold,dark,fresh', coffee:'soft,earth,fresh', sunset:'bright,bright,fresh', fairy:'calm,earth,fresh', glam:'bright,bright,fresh', japan:'calm,light,fresh', summer:'bright,bright,fresh', night:'bold,dark,fresh'};
+var qs = {step:0, ans:{}};
+function quiz(){
+  var b = $('quizBox'); b.innerHTML = '';
+  if(qs.step >= QUIZ.length){
+    var best = null, top = -1;
+    MOODS.forEach(function(m){
+      var a = MATTR[m.id].split(','), sc = (a[0] === qs.ans.mood ? 1 : 0) + (a[1] === qs.ans.tone ? 1 : 0) + (a[2] === qs.ans.type ? 1 : 0);
+      if(sc > top){ top = sc; best = m; }
+    });
+    var res = document.createElement('div'); res.className = 'moodres' + (best.light ? ' light' : ''); res.style.background = best.g;
+    var h = document.createElement('h2'); h.textContent = 'Ваш вайб: ' + best.n; res.appendChild(h);
+    var t = document.createElement('p'); t.textContent = best.tags + '. Кому: ' + qs.ans.who.toLowerCase() + '.'; res.appendChild(t);
+    b.appendChild(res);
+    [['Собрать в конструкторе', function(){ applyRecipe(best.id); }, ''], ['Выбрать этот вайб', function(){ selectMood(best.id); go('mood'); }, ' alt'], ['Пройти заново', function(){ qs = {step:0, ans:{}}; quiz(); }, ' alt']].forEach(function(x){
+      var btn = document.createElement('button'); btn.className = 'btn' + x[2]; btn.style.marginTop = '8px'; btn.textContent = x[0]; btn.onclick = x[1]; b.appendChild(btn);
+    });
+    return;
+  }
+  var Q = QUIZ[qs.step];
+  var pr = document.createElement('p'); pr.className = 'mute'; pr.textContent = 'Вопрос ' + (qs.step + 1) + ' из ' + QUIZ.length; b.appendChild(pr);
+  var h2 = document.createElement('h2'); h2.textContent = Q.q; b.appendChild(h2);
+  Q.o.forEach(function(x){
+    var o = typeof x === 'string' ? [x, x] : x, btn = document.createElement('button'); btn.className = 'opt'; btn.textContent = o[1];
+    btn.onclick = function(){ qs.ans[Q.k] = o[0] === o[1] ? o[1] : o[0]; qs.step++; quiz(); }; b.appendChild(btn);
+  });
+}
+
+// доставка: заказ создаётся после заполнения адреса
+function toCheckout(title, info, colors, form, decor, after){
+  pending = {title:title, info:info, colors:colors, form:form, decor:decor, after:after};
+  $('coSummary').textContent = title + '. ' + info;
+  var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('coDate').min = d.toISOString().slice(0, 10);
+  $('coWarn').classList.remove('on'); go('checkout');
+}
+$('coBack').onclick = function(){ go('constructor'); };
+$('coSubmit').onclick = function(){
+  var w = $('coWarn'), name = $('coName').value.trim(), phone = $('coPhone').value.trim(), addr = $('coAddr').value.trim(), date = $('coDate').value;
+  var err = '';
+  if(phone.replace(/\D/g, '').length < 10) err = 'Введите телефон получателя: минимум 10 цифр.';
+  else if(!addr) err = 'Укажите адрес доставки.';
+  else if(!date || date < $('coDate').min) err = 'Выберите дату доставки, не раньше сегодняшней.';
+  if(err){ w.textContent = err; w.classList.add('on'); return; }
+  w.classList.remove('on');
+  var p = pending; pending = null;
+  newOrder(p.title, p.info, p.colors, p.form, p.decor);
+  addMsg('sys', 'Доставка: ' + date + ', ' + $('coTime').value + ', ' + addr + '. Получатель: ' + (name || 'не указан') + ', ' + phone + '.');
+  var card = $('coCard').value.trim(); if(card) addMsg('me', 'Открытка: ' + card);
+  if($('coAnon').checked) addMsg('sys', 'Отправителя получателю не называем.');
+  if(p.after) p.after();
+};
+
+// главная
+$('logo').innerHTML = '<svg viewBox="-22 -22 44 44" aria-hidden="true">' + petals(6, 7, 9, 10, '#e8337a', 0) + petals(5, 5, 6, 5, '#ff8fb8', 36) + '<circle r="4" fill="#ffd86b"/></svg>';
+$('homeBtn').onclick = function(){ go('home'); };
+var ENTRIES = [
+  {t:'Собрать самому', d:'Каждый стебель, цвет и упаковка на ваш выбор', c:'#ffd0e2', to:'constructor'},
+  {t:'Выбрать вайб', d:'12 настроений, флорист подберёт цветы', c:'#dcd0ff', to:'mood'},
+  {t:'Пройти квиз', d:'4 вопроса, и мы подскажем вайб', c:'#c8efdc', to:'quiz'}
+];
+ENTRIES.forEach(function(e){
+  var b = document.createElement('button'); b.className = 'entry'; b.style.background = e.c;
+  var t = document.createElement('b'); t.textContent = e.t; var d = document.createElement('span'); d.textContent = e.d;
+  b.appendChild(t); b.appendChild(d);
+  b.onclick = function(){ if(e.to === 'quiz'){ qs = {step:0, ans:{}}; quiz(); } go(e.to); if(e.ref) $('refs').scrollIntoView({block:'center'}); };
+  $('entries').appendChild(b);
+});
+[['Фото до доставки','Флорист пришлёт превью, вы утверждаете','#ffd0e2'],['Любые цвета','Есть крашеные розы, гипсофила, диантусы','#dcd0ff'],['Живые и сухие отдельно','Не смешиваем, чтобы букет простоял дольше','#c8efdc'],['Чат с флористом','Правки и фото-референсы в одном окне','#ffe9a8'],['Оформление на выбор','Плёнка, тишью, лента и их цвета','#ffd9c2']].forEach(function(x){
+  var d = document.createElement('div'); d.className = 'plaque';
+  var dot = document.createElement('i'); dot.className = 'pd'; dot.style.background = x[2];
+  var b = document.createElement('b'); b.textContent = x[0]; var t = document.createElement('span'); t.textContent = x[1];
+  d.appendChild(dot); d.appendChild(b); d.appendChild(t); $('strip').appendChild(d);
+});
+$('moodBuild').onclick = function(){ if(moodChoice) applyRecipe(moodChoice.id); };
 
 // ===== 9. ЗАПУСК =====
 load();
@@ -530,14 +708,14 @@ fillSelect($('form'), FORMS, 'form');
 $('reset').onclick = function(){ S.cart = {}; save(); showWarn(''); draw(); };
 $('make').onclick = function(){
   var info = count() + ' стеблей, форма: ' + FORMS[S.form].n + '. Оформление: ' + decorText() + '. Итого ' + price() + ' ₽';
-  newOrder('Заказ: свой букет', info, stemColors(), S.form, JSON.parse(JSON.stringify(S)));
+  toCheckout('Свой букет', info, stemColors(), S.form, JSON.parse(JSON.stringify(S)));
 };
 
 var mb = $('moods');
 MOODS.forEach(function(m){
   var b = document.createElement('button'); b.className = 'mood' + (m.light ? ' light' : ''); b.style.background = m.g; b.setAttribute('aria-pressed', 'false');
   b.innerHTML = '<b>' + m.n + '</b><span>' + m.tags + '</span>';
-  b.onclick = function(){ moodChoice = m; mb.querySelectorAll('.mood').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); };
+  b.dataset.id = m.id; b.onclick = function(){ selectMood(m.id); };
   mb.appendChild(b);
 });
 $('budget').oninput = function(e){ $('budgetOut').textContent = e.target.value; };
@@ -556,9 +734,10 @@ $('moodMake').onclick = function(){
   w.classList.remove('on');
   var name = moodChoice ? moodChoice.n : 'свой референс';
   var info = 'Настроение: ' + name + '. Бюджет ' + $('budget').value + ' ₽. Повод: ' + $('occ').value + '. Референсов: ' + refs.length;
-  newOrder('Заказ: по настроению', info, moodChoice ? moodChoice.colors : ['#e48aa8','#f4f1f7','#7fa58f','#f2c6a0'], 'spray', {pack:'kraft', packC:'br', tis:'1', tisC:'lp', ribbon:'twine', ribC:'br'});
-  var note = $('note').value.trim(); if(note) addMsg('me', note);
-  refs.forEach(function(src){ addMsg('me', 'Мой референс', src); });
+  toCheckout('Букет по вайбу', info, moodChoice ? moodChoice.colors : ['#e48aa8','#f4f1f7','#7fa58f','#f2c94c'], 'spray', {pack:'kraft', packC:'br', tis:'1', tisC:'lp', ribbon:'twine', ribC:'br'}, function(){
+    var note = $('note').value.trim(); if(note) addMsg('me', note);
+    refs.forEach(function(src){ addMsg('me', 'Мой референс', src); });
+  });
 };
 
 $('send').onclick = sendText;
@@ -573,10 +752,10 @@ $('changes').onclick = function(){
 };
 
 document.querySelectorAll('#tabs button').forEach(function(b){ b.onclick = function(){ go(b.dataset.tab); }; });
-window.onhashchange = function(){ var h = location.hash.slice(1); if(['constructor','mood','order'].indexOf(h) > -1) go(h); };
+window.onhashchange = function(){ var h = location.hash.slice(1); if(TABS.indexOf(h) > -1) go(h); };
 draw();
 var start = location.hash.slice(1);
-go(['constructor','mood','order'].indexOf(start) > -1 ? start : 'constructor');
+go(TABS.indexOf(start) > -1 && start !== 'checkout' ? start : 'home');
 </script>
 </body>
 </html>
