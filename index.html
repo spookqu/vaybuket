@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вайбукет: букет под ваше настроение</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1fb;--card:#fff;--ink:#240f3a;--mute:#6b5a80;--acc:#e8337a;--on-acc:#fff;--ok:#3f6b52;--line:#e2d4ef;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1222;--card:#291b31;--ink:#f1e9f5;--mute:#b3a3bd;--acc:#e0568c;--on-acc:#1c1222;--ok:#7fc29b;--line:#432f4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1222;--card:#291b31;--ink:#f1e9f5;--mute:#b3a3bd;--acc:#e0568c;--on-acc:#1c1222;--ok:#7fc29b;--line:#432f4d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Onest,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;font-weight:500;margin:0 0 .5em;line-height:1.2}
+h1{font-size:clamp(1.5rem,5vw,2.2rem)}h2{font-size:1.15rem}h3{font-size:1rem}
+.sub{color:var(--mute);margin:0 0 16px;max-width:60ch}
+nav{display:flex;gap:6px;margin:12px 0 20px;flex-wrap:wrap}
+nav button{flex:1 1 auto;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;cursor:pointer}
+nav button[aria-current="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:800px){.grid{grid-template-columns:1.3fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);flex:none}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:.88rem}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.btn{padding:12px 18px;border:0;border-radius:10px;background:var(--acc);color:var(--on-acc);font:600 1rem Onest,sans-serif;cursor:pointer;width:100%;margin-top:14px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.warn{background:#fff3cd;color:#5c4400;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:none}
+.warn.on{display:block}
+.total{font-family:Unbounded,sans-serif;font-size:1.6rem;margin:10px 0 0}
+.stage{aspect-ratio:1;max-width:260px;margin:0 auto}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mood{border:2px solid transparent;border-radius:14px;min-height:150px;padding:14px;color:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;font:inherit}
+.mood.light{color:#2a1830}
+.mood[aria-pressed="true"]{border-color:var(--acc);outline:3px solid var(--acc)}
+.mood b{font-family:Unbounded,sans-serif;font-weight:500}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.steps li{flex:1 1 90px;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.82rem;text-align:center;color:var(--mute)}
+.steps li.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.steps li.now{border-color:var(--acc);color:var(--ink);font-weight:600}
+.chat{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg);border-radius:10px}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.msg.sys{align-self:center;background:transparent;border:0;color:var(--mute);font-size:.85rem}
+.msg img{display:block;max-width:100%;border-radius:8px;margin-top:6px}
+.send{display:flex;gap:8px;margin-top:8px}
+.send input{flex:1}
+.demo{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.demo .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+body{background:radial-gradient(900px 420px at 95% -5%,rgba(232,51,122,.16),transparent 70%),radial-gradient(700px 400px at -5% 20%,rgba(120,70,200,.14),transparent 70%),var(--bg)}
+h1{font-size:clamp(2.6rem,11vw,4.8rem);letter-spacing:-.03em;font-weight:700;margin-bottom:.15em}
+.card{border-radius:20px}
+.stage{max-width:360px;aspect-ratio:1;margin:0 auto 14px;padding:5%;background:radial-gradient(circle at 50% 40%,#e3d6f2,#b9a1d6 78%);border-radius:56% 44% 52% 48%/48% 54% 46% 52%;box-shadow:0 22px 40px -22px #4a2a78}
+.stage svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(40,10,70,.35))}
+.stage.pop svg{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.stage.pop svg{animation:none}}
+.row:hover{background:rgba(232,51,122,.06)}
+.sub{font-size:1.1rem;line-height:1.45;max-width:46ch}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cats button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{flex-wrap:wrap}
+.swatches{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0 4px}
+.sw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:3px solid var(--acc);outline-offset:2px}
+.sw.dyed{border:2px dashed var(--ink)}
+.mood{min-height:120px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Вайбукет</h1>
+  <p class="sub">Букет под ваш вайб. Соберите его сами, выберите настроение или пришлите фото. Флорист покажет результат до доставки.</p>
+  <nav id="tabs">
+    <button data-tab="constructor">Собрать самому</button>
+    <button data-tab="mood">По вайбу</button>
+    <button data-tab="order">Мой заказ</button>
+  </nav>
+
+  <!-- ВКЛАДКА 1: конфигуратор -->
+  <section id="constructor" class="grid">
+    <div class="card">
+      <h2>Цветы</h2>
+      <div class="cats" id="cats"></div>
+      <p class="mute" id="catHint"></p>
+      <div id="warn" class="warn" role="alert"></div>
+      <div id="flowers"></div>
+    </div>
+    <div class="card">
+      <div class="stage" id="stage" aria-label="Превью букета"></div>
+      <h3>В букете</h3><div id="inbox"></div>
+      <label for="form">Форма</label><select id="form"></select>
+      <div id="decor"></div>
+      
+      <p class="mute" id="need"></p>
+      <p class="total" id="total"></p>
+      <button class="btn" id="make">Оформить заказ</button>
+      <button class="btn alt" id="reset" style="margin-top:8px">Очистить</button>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: мудборд -->
+  <section id="mood" hidden>
+    <div class="card">
+      <h2>Выберите вайб</h2>
+      <div class="moods" id="moods"></div>
+      <label for="budget">Бюджет: <output id="budgetOut">3000</output> ₽</label>
+      <input type="range" id="budget" min="1500" max="10000" step="500" value="3000">
+      <label for="occ">Повод</label>
+      <select id="occ"><option>День рождения</option><option>Свадьба</option><option>Извинение</option><option>Первое свидание</option><option>Просто так</option></select>
+      <label for="note">Пожелания флористу</label>
+      <textarea id="note" rows="3" maxlength="300"></textarea>
+      <label for="refs">Свой референс (до 3 фото)</label>
+      <input type="file" id="refs" accept="image/*" multiple>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="warn" id="moodWarn" role="alert"></p>
+      <button class="btn" id="moodMake">Отправить флористу</button>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 3: заказ и чат -->
+  <section id="order" hidden>
+    <div class="card" id="noOrder">
+      <h2>Заказа пока нет</h2>
+      <p class="sub">Соберите букет или выберите настроение, и заказ появится здесь.</p>
+    </div>
+    <div id="orderBox" hidden>
+      <div class="card">
+        <h2 id="orderTitle"></h2>
+        <p class="mute" id="orderInfo"></p>
+        <ol class="steps" id="steps"></ol>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="send">
+          <input type="text" id="msgText" maxlength="300" placeholder="Сообщение флористу" aria-label="Сообщение флористу">
+          <button class="btn alt" id="attachBtn" type="button">Фото</button>
+          <input type="file" id="attach" accept="image/*" hidden>
+          <button class="btn alt" id="send" type="button">Отправить</button>
+        </div>
+        <div id="clientActions" class="demo" hidden>
+          <b>Ваше решение по превью</b>
+          <div class="btns">
+            <button class="btn alt" id="approve">Утвердить</button>
+            <button class="btn alt" id="changes">Нужны правки (текст из поля выше)</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo">
+        <b>Панель флориста (демо для показа)</b>
+        <p class="mute">В готовой системе это отдельная страница с входом по роли. Здесь кнопки нужны, чтобы показать цикл статусов.</p>
+        <div class="btns" id="floristBtns"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===== 1. ДАННЫЕ (потом переедут в базу PostgreSQL) =====
+var C = { // палитра: ключ -> [название, цвет]
+  w:['белый','#f6f3f8'], cr:['кремовый','#efe3c8'], lp:['бледно-розовый','#f6c9d6'], pk:['розовый','#eb8fae'],
+  r:['красный','#d62839'], bd:['бордовый','#7a1e3d'], pe:['персиковый','#f6b48f'], co:['коралловый','#f2735f'],
+  o:['оранжевый','#f08a24'], y:['жёлтый','#f5cd3b'], lil:['сиреневый','#b79be0'], pu:['фиолетовый','#6c3fb5'],
+  bl:['голубой','#7fb7e6'], nb:['синий','#2f5fb8'], g:['светло-зелёный','#8fb58a'], dg:['тёмно-зелёный','#3f6b52'],
+  cl:['прозрачный','#dfe9ee'], sg:['серо-зелёный','#8aa898'], br:['коричневый','#9a7456'], bk:['чёрный','#26202b'], gd:['золотистый','#d6b25e']
+};
+var DYE = 30; // доплата за окрашивание, ₽ за стебель
+var FLOWERS = [];
+// F(id, название, категория, цена, форма для рисунка, натуральные цвета, цвета окрашивания)
+function F(id, n, cat, p, sh, nat, dye){ FLOWERS.push({id:id, n:n, cat:cat, p:p, sh:sh, nat:nat.split(','), dye:dye ? dye.split(',') : []}); }
+// живые
+F('ros','Роза','fresh',120,'rose','w,cr,lp,pk,r,bd,pe,y','bl,lil,pu,g,bk');
+F('rop','Роза пионовидная','fresh',190,'rose','lp,pk,pe,w,cr','');
+F('gyp','Гипсофила','fresh',70,'gyps','w,lp','pk,r,bl,lil,y,pe,g');
+F('dia','Диантус (кустовая гвоздика)','fresh',80,'daisy','w,pk,r,bd,g','bl,lil,pu,y');
+F('chr','Хризантема','fresh',100,'daisy','w,y,g,pk,pe','bl,lil,r');
+F('ran','Ранункулюс','fresh',150,'rose','w,pe,y,r,pk,co','');
+F('eus','Эустома','fresh',130,'rose','w,cr,lp,lil,pu','');
+F('ane','Анемон','fresh',140,'anem','w,r,pu,pk','');
+F('tul','Тюльпан','fresh',90,'tulip','r,w,pk,y,pu,pe','');
+F('lil','Лилия','fresh',200,'lily','w,pk,o,y','');
+F('ger','Гербера','fresh',110,'sun','r,o,y,pk,w','');
+F('als','Альстромерия','fresh',85,'daisy','pk,w,y,o,lil','');
+F('pio','Пион','fresh',250,'rose','pk,w,co,bd','');
+F('sun','Подсолнух','fresh',160,'sun','y','');
+F('hyd','Гортензия','fresh',230,'hydr','w,bl,pk,g,lil','');
+F('mat','Матиола','fresh',95,'hydr','w,pk,lil','');
+F('sca','Скабиоза','fresh',100,'anem','lil,w,bd','');
+// сухоцветы
+F('lag','Лагурус','dried',40,'puff','cr','pk,bl,lil,bd,bk,o,y');
+F('pam','Пампасная трава','dried',130,'plume','cr,br,w','pk,bl,bk,lil');
+F('sta','Статица','dried',55,'hydr','lil,y,w,pk,bl','');
+F('gys','Гипсофила сухая','dried',60,'gyps','w,cr','pk,bl,lil,bd,o,y,g,bk');
+F('kov','Ковыль','dried',50,'plume','cr','pk,bl,gd');
+F('far','Фаларис','dried',45,'plume','g,cr','pk,bl');
+F('kra','Краспедия','dried',60,'ball','y','');
+F('hds','Гортензия сухая','dried',210,'hydr','lp,bl,cr,br','');
+F('lot','Лотос (коробочка)','dried',100,'ball','br','gd');
+// зелень и декор: подходят и к живым, и к сухим
+F('euc','Эвкалипт цинерея','green',60,'leaf','sg','');
+F('evp','Эвкалипт парвифолия','green',65,'leaf','sg,g','');
+F('rus','Рускус','green',45,'leaf','dg','');
+F('pis','Писташ','green',70,'leaf','g','');
+F('sal','Салал','green',50,'leaf','dg','');
+F('asp','Аспидистра','green',55,'leaf','dg','');
+F('nob','Нобилис','green',60,'leaf','dg','');
+F('fer','Папоротник','green',50,'leaf','g','');
+F('cot','Хлопок','green',80,'cotton','w','');
+F('whe','Пшеница','green',40,'wheat','gd','');
+F('bru','Брунии','green',70,'ball','sg','');
+var TYPE_NAME = {fresh:'живые цветы', dried:'сухоцветы', green:'зелень и декор'};
+var FORMS = {round:{n:'Круглый', min:5, k:6}, spray:{n:'Раскидистый', min:9, k:9}, asym:{n:'Асимметричный', min:7, k:7.5}};
+var PACKS = { // упаковка: основной материал (cols: доступные цвета)
+  none:{n:'Без упаковки', p:0, cols:''},
+  matte:{n:'Плёнка матовая', p:180, cols:'w,cr,lp,pk,sg,bl,lil,bk'},
+  gloss:{n:'Плёнка глянцевая', p:160, cols:'cl,w,pk,r,bl,bk'},
+  kraft:{n:'Крафт-бумага', p:150, cols:'br'},
+  net:{n:'Сетка', p:200, cols:'w,cr,pk,bk'},
+  felt:{n:'Фетр', p:260, cols:'cr,sg,bd,bk,lil,br'},
+  linen:{n:'Льняная ткань', p:240, cols:'cr,br'}
+};
+var TISSUE = {'0':{n:'Без тишью', p:0}, '1':{n:'Тишью, 1 слой', p:60}, '2':{n:'Тишью, 2 слоя', p:100}};
+var TIS_COLS = 'w,cr,lp,pk,pe,y,g,sg,bl,lil,bd,bk';
+var RC = 'w,cr,lp,pk,r,bd,y,pe,o,g,dg,sg,bl,nb,lil,pu,br,bk,gd';
+var RIBBONS = {
+  none:{n:'Без ленты', p:0, cols:''},
+  satin:{n:'Атласная', p:80, cols:RC},
+  rep:{n:'Репсовая', p:60, cols:RC},
+  velvet:{n:'Бархатная', p:120, cols:'pk,r,bd,dg,nb,pu,bk,cr'},
+  twine:{n:'Бечёвка', p:30, cols:'br,cr'},
+  any:{n:'На усмотрение флориста', p:0, cols:''}
+};
+var MOODS = [
+  {id:'goth', n:'Готическая романтика', tags:'бордо, чёрный, тёмные розы', g:'linear-gradient(135deg,#2b0a1e,#7a1e3d 60%,#1a1a2e)', light:false, colors:['#7a1e3d','#2b0a1e','#9c2a52','#4a1530']},
+  {id:'spring', n:'Весеннее утро', tags:'нежно-розовый, белый, зелень', g:'linear-gradient(135deg,#fde4ec,#e6f3e8 60%,#fff8e1)', light:true, colors:['#f6b8cb','#fff','#a9cfb4','#f9e3a8']},
+  {id:'nordic', n:'Скандинавский минимализм', tags:'белый, серый, сухоцветы', g:'linear-gradient(135deg,#f4f4f2,#cfd6d4 60%,#e8dfd2)', light:true, colors:['#e9dcc4','#cfd6d4','#fff','#d9b99b']},
+  {id:'boho', n:'Бохо и пампас', tags:'терракота, пампасная трава, беж', g:'linear-gradient(135deg,#d9b99b,#b5704f 60%,#efe3c8)', light:false, colors:['#d9b99b','#b5704f','#efe3c8','#9a7456']},
+  {id:'acad', n:'Дарк-академия', tags:'коричневый, бордо, золото', g:'linear-gradient(135deg,#2e2118,#5a3a24 60%,#7a1e3d)', light:false, colors:['#5a3a24','#7a1e3d','#d6b25e','#2e2118']},
+  {id:'coffee', n:'Кофейня и круассан', tags:'крем, карамель, беж', g:'linear-gradient(135deg,#efe3c8,#d9b48f 60%,#fff3e0)', light:true, colors:['#d9b48f','#efe3c8','#fff3e0','#b58863']},
+  {id:'sunset', n:'Закат на море', tags:'коралл, персик, лиловый', g:'linear-gradient(135deg,#f2735f,#f6b48f 55%,#b79be0)', light:true, colors:['#f2735f','#f6b48f','#b79be0','#f5cd3b']},
+  {id:'fairy', n:'Лесная фея', tags:'мох, папоротник, дикие травы', g:'linear-gradient(135deg,#2f4a3a,#8fb58a 60%,#efe3c8)', light:false, colors:['#8fb58a','#3f6b52','#efe3c8','#b79be0']},
+  {id:'glam', n:'Розовый глэм', tags:'фуксия, голубой, нежность', g:'linear-gradient(135deg,#ff5fa2,#7fb7e6 70%,#f6f3f8)', light:true, colors:['#ff5fa2','#7fb7e6','#f6f3f8','#b79be0']},
+  {id:'japan', n:'Японский сад', tags:'белый, зелень, ветки', g:'linear-gradient(135deg,#f6f3f8,#c9dccb 60%,#e9b8c4)', light:true, colors:['#f6f3f8','#c9dccb','#e9b8c4','#3f6b52']},
+  {id:'summer', n:'Яркое лето', tags:'подсолнух, оранжевый, синий', g:'linear-gradient(135deg,#f5cd3b,#f08a24 60%,#2f5fb8)', light:true, colors:['#f5cd3b','#f08a24','#2f5fb8','#d62839']},
+  {id:'night', n:'Ночная оранжерея', tags:'индиго, лиловый, серебро', g:'linear-gradient(135deg,#141a3d,#3b2a78 60%,#8aa898)', light:false, colors:['#3b2a78','#6c3fb5','#8aa898','#141a3d']}
+];
+var STATUSES = ['Создан','В сборке','На согласовании','Утверждён','Выполнен'];
+
+// ===== 2. СОСТОЯНИЕ (state) =====
+var S = {cart:{}, sel:{}, form:'round', pack:'kraft', packC:'br', tis:'0', tisC:'lp', ribbon:'satin', ribC:'pk'};
+var moodChoice = null, refs = [], order = null, curCat = 'fresh';
+function colsOf(str){ return str ? str.split(',') : []; }
+function fixDecor(){ // проверяет, что выбранные упаковка, тишью, лента и их цвета существуют
+  if(!PACKS[S.pack]) S.pack = 'kraft';
+  if(!RIBBONS[S.ribbon]) S.ribbon = 'satin';
+  if(!TISSUE[S.tis]) S.tis = '0';
+  var pc = colsOf(PACKS[S.pack].cols); if(pc.length && pc.indexOf(S.packC) < 0) S.packC = pc[0];
+  if(TIS_COLS.split(',').indexOf(S.tisC) < 0) S.tisC = 'lp';
+  var rc = colsOf(RIBBONS[S.ribbon].cols); if(rc.length && rc.indexOf(S.ribC) < 0) S.ribC = rc[0];
+}
+function decorText(){
+  var a = PACKS[S.pack].n + (PACKS[S.pack].cols.indexOf(',') > -1 ? ' (' + C[S.packC][0] + ')' : '');
+  var t = S.tis === '0' ? '' : ', ' + TISSUE[S.tis].n.toLowerCase() + ' (' + C[S.tisC][0] + ')';
+  var r = RIBBONS[S.ribbon], b = ', ' + r.n.toLowerCase() + (r.cols ? ' (' + C[S.ribC][0] + ')' : '');
+  return a + t + b;
+}
+
+// localStorage: корзина переживает перезагрузку страницы
+function save(){ try { localStorage.setItem('vaybuket2', JSON.stringify(S)); } catch(e){} }
+function load(){ try { var raw = localStorage.getItem('vaybuket2'); if(raw){ var d = JSON.parse(raw); if(d && d.cart){ S = d; S.sel = S.sel || {}; fixDecor(); } } } catch(e){} }
+
+function $(id){ return document.getElementById(id); }
+function findFlower(id){ return FLOWERS.filter(function(f){ return f.id === id; })[0]; }
+
+// ===== 3. БИЗНЕС-ЛОГИКА КОНФИГУРАТОРА =====
+function parseKey(k){ var a = k.split('|'); return {f:findFlower(a[0]), c:a[1]}; }
+function cartKind(){ // живые или сухие уже в корзине (зелень подходит всегда и не считается)
+  for(var k in S.cart){ if(S.cart[k] > 0){ var f = parseKey(k).f; if(f && f.cat !== 'green') return f.cat; } }
+  return null;
+}
+function count(){ var n = 0; for(var k in S.cart) n += S.cart[k]; return n; }
+function itemPrice(f, c){ return f.p + (f.dye.indexOf(c) > -1 ? DYE : 0); }
+function price(){
+  var sum = 0;
+  for(var k in S.cart){ var p = parseKey(k); if(p.f) sum += S.cart[k] * itemPrice(p.f, p.c); }
+  if(count() > 0) sum += PACKS[S.pack].p + TISSUE[S.tis].p + RIBBONS[S.ribbon].p;
+  return sum;
+}
+function change(id, c, d){
+  var f = findFlower(id), kind = cartKind(), key = id + '|' + c;
+  if(d > 0 && f.cat !== 'green' && kind && kind !== f.cat){ // правило: сухоцветы и живые не смешиваем
+    showWarn('В этом букете уже ' + TYPE_NAME[kind] + '. Смешивать их нельзя: сухоцветы портятся от воды. Зелень и декор можно добавлять к любому.');
+    return;
+  }
+  showWarn('');
+  S.cart[key] = Math.max(0, (S.cart[key] || 0) + d);
+  save(); draw();
+}
+function showWarn(t){ var w = $('warn'); w.textContent = t; w.classList.toggle('on', !!t); }
+
+// ===== 4. ПРЕВЬЮ БУКЕТА (SVG): каждый стебель это кружок =====
+function stemColors(){ // список стеблей: цвет + форма рисунка
+  var arr = [];
+  for(var k in S.cart){ var p = parseKey(k); if(p.f) for(var i = 0; i < S.cart[k]; i++) arr.push({c:C[p.c][1], sh:p.f.sh}); }
+  return arr;
+}
+// один лепесток = эллипс, повёрнутый вокруг центра цветка
+function petals(n, rx, ry, d, fill, off){
+  var s = '';
+  for(var i = 0; i < n; i++) s += '<ellipse cx="0" cy="' + (-d) + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" stroke="rgba(0,0,0,.22)" stroke-width=".6" transform="rotate(' + (i * 360 / n + (off || 0)) + ')"/>';
+  return s;
+}
+// у каждого вида свой «рисунок»
+function flowerSvg(it, x, y, rot, z){
+  var c = it.c, sh = it.sh, g = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot + ') scale(' + z + ')">';
+  if(sh === 'leaf') g += petals(3, 4, 10, 9, c, 0) + petals(3, 3, 7, 6, 'rgba(255,255,255,.25)', 60);
+  else if(sh === 'puff') g += '<ellipse rx="9" ry="13" fill="' + c + '" opacity=".4"/><ellipse rx="6" ry="10" fill="' + c + '"/>';
+  else if(sh === 'plume') g += petals(6, 3, 14, 8, c, 0);
+  else if(sh === 'gyps') g += petals(7, 3, 3, 7, c, 0) + petals(5, 2.5, 2.5, 3, c, 20) + '<circle r="2.5" fill="' + c + '"/>';
+  else if(sh === 'hydr') g += petals(4, 5, 5, 6, c, 0) + petals(4, 5, 5, 6, c, 45) + '<circle r="3" fill="rgba(0,0,0,.15)"/>';
+  else if(sh === 'ball') g += '<circle r="8" fill="' + c + '" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle r="3" fill="rgba(255,255,255,.35)"/>';
+  else if(sh === 'cotton') g += petals(5, 5, 5, 6, c, 0) + '<circle r="4" fill="' + c + '"/>';
+  else if(sh === 'wheat') g += petals(4, 2.5, 8, 7, c, 0);
+  else if(sh === 'sun') g += petals(12, 3.5, 8, 9, c, 0) + '<circle r="6" fill="#3b2418"/>';
+  else if(sh === 'daisy') g += petals(10, 2.8, 8, 8, c, 0) + '<circle r="3.5" fill="rgba(0,0,0,.25)"/>';
+  else if(sh === 'tulip') g += petals(3, 6, 11, 6, c, 0) + petals(3, 4, 8, 4, 'rgba(255,255,255,.22)', 60);
+  else if(sh === 'lily') g += petals(6, 4, 11, 9, c, 0) + '<circle r="2.5" fill="#f2c94c"/>';
+  else if(sh === 'anem') g += petals(6, 7, 10, 8, c, 0) + '<circle r="5" fill="#1b1030"/><circle r="2" fill="#a58be0"/>';
+  else g += petals(6, 8, 9, 8, c, 0) + petals(5, 6, 7, 4, c, 36) + '<circle r="3" fill="rgba(0,0,0,.25)"/>';
+  return g + '</g>';
+}
+var BACK = {leaf:1, plume:1, puff:1, gyps:1, cotton:1, wheat:1}; // зелень и сухоцветы рисуем снизу и по краям
+function hexOf(k){ return C[k][1]; }
+function cone(fill, op, rot, big){
+  var x1 = big ? 30 : 40, x2 = big ? 170 : 160, y = big ? 100 : 112, q = big ? 138 : 148;
+  return '<path d="M100 198 L' + x1 + ' ' + y + ' Q100 ' + q + ' ' + x2 + ' ' + y + ' Z" fill="' + fill + '" opacity="' + op + '" stroke="rgba(0,0,0,.15)" stroke-width=".8" transform="rotate(' + rot + ' 100 198)"/>';
+}
+// D: оформление (упаковка, тишью, лента) с полями pack, packC, tis, tisC, ribbon, ribC
+function bouquetSvg(items, form, D){
+  var k = FORMS[form].k;
+  var list = items.slice(0, 45).map(function(it){ return typeof it === 'string' ? {c:it, sh:'rose'} : it; });
+  list.sort(function(a, b){ return (BACK[a.sh] ? 1 : 0) - (BACK[b.sh] ? 1 : 0); });
+  var s = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">';
+  if(D.pack === 'none') for(var i = -3; i <= 3; i++) s += '<path d="M' + (100 + i * 5) + ' 100 L100 190" stroke="#5f8f6a" stroke-width="2.5" fill="none"/>'; // видны стебли
+  for(var L = parseInt(D.tis, 10); L >= 1; L--) s += cone(hexOf(D.tisC), L === 2 ? .7 : .8, L === 2 ? -7 : 5, true);
+  if(D.pack !== 'none') s += cone(hexOf(D.packC), D.packC === 'cl' ? .45 : .92, 0, false);
+  if(!list.length) s += '<text x="100" y="96" text-anchor="middle" fill="#5b3a8c" font-size="11" font-family="sans-serif">Добавьте первый цветок</text>';
+  var parts = list.map(function(it, i){
+    var r = k * Math.sqrt(i + 1) * 1.1, a = i * 2.4;
+    return flowerSvg(it, 100 + r * Math.cos(a) + (form === 'asym' ? 12 : 0), 92 + r * Math.sin(a), (i * 47) % 360, 0.85);
+  });
+  s += parts.reverse().join('');
+  if(D.ribbon !== 'none'){ // лента: полоска и бант
+    var rc = D.ribbon === 'any' ? '#d6b25e' : hexOf(D.ribC), bw = D.pack === 'none' ? 34 : 70, st = 'fill="' + rc + '" stroke="rgba(0,0,0,.25)" stroke-width=".7"';
+    s += '<rect x="' + (100 - bw / 2) + '" y="149" width="' + bw + '" height="7" rx="3" ' + st + '/>';
+    s += '<ellipse cx="87" cy="150" rx="11" ry="6" transform="rotate(-22 87 150)" ' + st + '/><ellipse cx="113" cy="150" rx="11" ry="6" transform="rotate(22 113 150)" ' + st + '/>';
+    s += '<path d="M97 154 L90 176 L98 172 Z M103 154 L110 176 L102 172 Z" ' + st + '/><circle cx="100" cy="152" r="4" ' + st + '/>';
+  }
+  return s + '</svg>';
+}
+
+// ===== 5. ОТРИСОВКА =====
+function fillSelect(el, obj, key){
+  el.innerHTML = '';
+  for(var k in obj){ var o = document.createElement('option'); o.value = k; o.textContent = obj[k].n + (obj[k].p ? ' (+' + obj[k].p + ' ₽)' : ''); el.appendChild(o); }
+  el.value = S[key];
+}
+function dgroup(box, title, obj, selKey, colKey, cols){
+  var w = document.createElement('div');
+  var l = document.createElement('label'); l.textContent = title; w.appendChild(l);
+  var sel = document.createElement('select'); sel.setAttribute('aria-label', title);
+  for(var k in obj){ var o = document.createElement('option'); o.value = k; o.textContent = obj[k].n + (obj[k].p ? ' (+' + obj[k].p + ' ₽)' : ''); sel.appendChild(o); }
+  sel.value = S[selKey];
+  sel.onchange = function(){ S[selKey] = sel.value; fixDecor(); save(); draw(); };
+  w.appendChild(sel);
+  if(cols.length > 1){
+    var sws = document.createElement('div'); sws.className = 'swatches';
+    cols.forEach(function(c){
+      var b = document.createElement('button'); b.className = 'sw' + (S[colKey] === c ? ' on' : ''); b.style.background = C[c][1];
+      b.title = C[c][0]; b.setAttribute('aria-label', title + ': ' + C[c][0]);
+      b.onclick = function(){ S[colKey] = c; save(); draw(); }; sws.appendChild(b);
+    });
+    var nm = document.createElement('span'); nm.className = 'mute'; nm.textContent = C[S[colKey]][0]; sws.appendChild(nm);
+    w.appendChild(sws);
+  }
+  box.appendChild(w);
+}
+function drawDecor(){
+  var b = $('decor'); b.innerHTML = '';
+  dgroup(b, 'Упаковка', PACKS, 'pack', 'packC', colsOf(PACKS[S.pack].cols));
+  dgroup(b, 'Тишью (можно вместе с упаковкой)', TISSUE, 'tis', 'tisC', S.tis === '0' ? [] : TIS_COLS.split(','));
+  dgroup(b, 'Лента', RIBBONS, 'ribbon', 'ribC', colsOf(RIBBONS[S.ribbon].cols));
+  if(S.ribbon === 'any'){ var n = document.createElement('p'); n.className = 'mute'; n.textContent = 'Цвет ленты подберёт флорист под ваш букет.'; b.appendChild(n); }
+}
+function swatch(f, c, sel, dyed){
+  var b = document.createElement('button');
+  b.className = 'sw' + (c === sel ? ' on' : '') + (dyed ? ' dyed' : '');
+  b.style.background = C[c][1];
+  b.title = C[c][0] + (dyed ? ' (окрашенный)' : '');
+  b.setAttribute('aria-label', f.n + ': ' + C[c][0] + (dyed ? ', окрашенный' : ''));
+  b.onclick = function(){ S.sel[f.id] = c; save(); draw(); };
+  return b;
+}
+function draw(){
+  var cb = $('cats'); cb.innerHTML = '';
+  [['fresh','Живые цветы'],['dried','Сухоцветы'],['green','Зелень и декор']].forEach(function(x){
+    var b = document.createElement('button'); b.textContent = x[1]; b.setAttribute('aria-pressed', curCat === x[0] ? 'true' : 'false');
+    b.onclick = function(){ curCat = x[0]; draw(); }; cb.appendChild(b);
+  });
+  $('catHint').textContent = curCat === 'green' ? 'Подходит и к живым, и к сухим букетам.' : 'Выберите цвет, затем нажмите «+». Окрашенные варианты с пунктирной рамкой стоят на ' + DYE + ' ₽ дороже за стебель.';
+  var box = $('flowers'); box.innerHTML = '';
+  FLOWERS.filter(function(f){ return f.cat === curCat; }).forEach(function(f){
+    var sel = S.sel[f.id] || f.nat[0], key = f.id + '|' + sel, q = S.cart[key] || 0, dyed = f.dye.indexOf(sel) > -1;
+    var row = document.createElement('div'); row.className = 'row frow';
+    var info = document.createElement('div'); info.className = 'grow';
+    info.innerHTML = '<b>' + f.n + '</b><br><span class="mute">' + C[sel][0] + (dyed ? ', окрашенный' : '') + ', ' + itemPrice(f, sel) + ' ₽ за стебель</span>';
+    var qty = document.createElement('span'); qty.className = 'qty';
+    qty.innerHTML = '<button aria-label="Убрать ' + f.n + '">−</button><b>' + q + '</b><button aria-label="Добавить ' + f.n + '">+</button>';
+    qty.children[0].onclick = function(){ change(f.id, sel, -1); };
+    qty.children[2].onclick = function(){ change(f.id, sel, 1); };
+    var sws = document.createElement('div'); sws.className = 'swatches';
+    f.nat.forEach(function(c){ sws.appendChild(swatch(f, c, sel, false)); });
+    if(f.dye.length){ var l = document.createElement('span'); l.className = 'mute'; l.textContent = 'окрашенные:'; sws.appendChild(l); f.dye.forEach(function(c){ sws.appendChild(swatch(f, c, sel, true)); }); }
+    row.appendChild(info); row.appendChild(qty); row.appendChild(sws); box.appendChild(row);
+  });
+  var ib = $('inbox'); ib.innerHTML = '';
+  for(var k in S.cart){
+    if(!(S.cart[k] > 0)) continue;
+    var p = parseKey(k); if(!p.f) continue;
+    (function(p){
+      var line = document.createElement('div'); line.className = 'row';
+      var d = document.createElement('span'); d.className = 'dot'; d.style.background = C[p.c][1];
+      var t = document.createElement('span'); t.className = 'grow'; t.textContent = p.f.n + ', ' + C[p.c][0] + ' × ' + S.cart[p.f.id + '|' + p.c];
+      var m = document.createElement('button'); m.className = 'btn alt'; m.textContent = '−'; m.setAttribute('aria-label', 'Убрать один стебель');
+      m.onclick = function(){ change(p.f.id, p.c, -1); };
+      line.appendChild(d); line.appendChild(t); line.appendChild(m); ib.appendChild(line);
+    })(p);
+  }
+  if(!ib.children.length) ib.innerHTML = '<p class="mute">Пока пусто. Добавьте цветы слева.</p>';
+  drawDecor();
+  var st = $('stage'); st.innerHTML = bouquetSvg(stemColors(), S.form, S);
+  st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop');
+  var n = count(), min = FORMS[S.form].min;
+  $('total').textContent = price() + ' ₽';
+  $('need').textContent = n < min ? 'Для формы «' + FORMS[S.form].n + '» нужно минимум ' + min + ' стеблей. Сейчас: ' + n + '.' : 'Стеблей: ' + n + '. Можно оформлять.';
+  $('make').disabled = n < min;
+}
+
+// ===== 6. ЗАКАЗ И СТАТУСЫ (конечный автомат) =====
+function newOrder(title, info, colors, form, pack){
+  order = {title:title, info:info, colors:colors, form:form, pack:pack, status:0, msgs:[]};
+  addMsg('sys', 'Заказ создан. Флорист скоро возьмёт его в работу.');
+  go('order');
+}
+function addMsg(who, text, img){ order.msgs.push({who:who, text:text, img:img}); renderOrder(); }
+function setStatus(i, text){ order.status = i; addMsg('sys', text); }
+
+function renderOrder(){
+  $('noOrder').hidden = !!order; $('orderBox').hidden = !order;
+  if(!order) return;
+  $('orderTitle').textContent = order.title;
+  $('orderInfo').textContent = order.info;
+  var st = $('steps'); st.innerHTML = '';
+  STATUSES.forEach(function(name, i){
+    var li = document.createElement('li'); li.textContent = name;
+    if(i < order.status) li.className = 'done'; else if(i === order.status) li.className = 'now';
+    st.appendChild(li);
+  });
+  var chat = $('chat'); chat.innerHTML = '';
+  order.msgs.forEach(function(m){
+    var d = document.createElement('div');
+    d.className = 'msg ' + (m.who === 'me' ? 'me' : m.who === 'sys' ? 'sys' : '');
+    if(m.text){ var p = document.createElement('div'); p.textContent = m.text; d.appendChild(p); } // textContent = защита от XSS
+    if(m.img){ var im = document.createElement('img'); im.src = m.img; im.alt = 'Фото в чате'; d.appendChild(im); }
+    chat.appendChild(d);
+  });
+  chat.scrollTop = chat.scrollHeight;
+  $('clientActions').hidden = order.status !== 2;
+  var fb = $('floristBtns'); fb.innerHTML = '';
+  function mk(label, fn){ var b = document.createElement('button'); b.className = 'btn alt'; b.textContent = label; b.onclick = fn; fb.appendChild(b); }
+  if(order.status === 0) mk('Взять в работу', function(){ setStatus(1, 'Статус: в сборке. Изменить состав уже нельзя.'); });
+  if(order.status === 1) mk('Загрузить фото букета', function(){
+    var img = 'data:image/svg+xml;utf8,' + encodeURIComponent(bouquetSvg(order.colors, order.form, order.pack));
+    order.status = 2; addMsg('florist', 'Букет собран. Посмотрите, пожалуйста, фото.', img);
+  });
+  if(order.status === 3) mk('Передать курьеру и закрыть', function(){ setStatus(4, 'Заказ выполнен.'); });
+}
+
+// ===== 7. ЧАТ =====
+function sendText(){
+  var t = $('msgText').value.trim();
+  if(!t || !order) return;
+  $('msgText').value = ''; addMsg('me', t);
+}
+function attachFile(file){
+  if(!file) return;
+  if(file.type.indexOf('image/') !== 0){ alert('Можно прикрепить только изображение.'); return; }
+  if(file.size > 5 * 1024 * 1024){ alert('Файл больше 5 МБ.'); return; }
+  var r = new FileReader();
+  r.onload = function(){ addMsg('me', '', r.result); };
+  r.readAsDataURL(file);
+}
+
+// ===== 8. ВКЛАДКИ =====
+function go(tab){
+  ['constructor','mood','order'].forEach(function(t){ $(t).hidden = t !== tab; });
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.setAttribute('aria-current', b.dataset.tab === tab ? 'true' : 'false'); });
+  if(location.hash !== '#' + tab) location.hash = tab;
+  if(tab === 'order') renderOrder();
+}
+
+// ===== 9. ЗАПУСК =====
+load();
+fixDecor();
+fillSelect($('form'), FORMS, 'form');
+['form'].forEach(function(k){ $(k).onchange = function(e){ S[k] = e.target.value; save(); draw(); }; });
+$('reset').onclick = function(){ S.cart = {}; save(); showWarn(''); draw(); };
+$('make').onclick = function(){
+  var info = count() + ' стеблей, форма: ' + FORMS[S.form].n + '. Оформление: ' + decorText() + '. Итого ' + price() + ' ₽';
+  newOrder('Заказ: свой букет', info, stemColors(), S.form, JSON.parse(JSON.stringify(S)));
+};
+
+var mb = $('moods');
+MOODS.forEach(function(m){
+  var b = document.createElement('button'); b.className = 'mood' + (m.light ? ' light' : ''); b.style.background = m.g; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = '<b>' + m.n + '</b><span>' + m.tags + '</span>';
+  b.onclick = function(){ moodChoice = m; mb.querySelectorAll('.mood').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); };
+  mb.appendChild(b);
+});
+$('budget').oninput = function(e){ $('budgetOut').textContent = e.target.value; };
+$('refs').onchange = function(e){
+  refs = []; $('thumbs').innerHTML = '';
+  Array.prototype.slice.call(e.target.files, 0, 3).forEach(function(f){
+    if(f.type.indexOf('image/') !== 0 || f.size > 5 * 1024 * 1024) return;
+    var r = new FileReader();
+    r.onload = function(){ refs.push(r.result); var im = document.createElement('img'); im.src = r.result; im.alt = 'Референс'; $('thumbs').appendChild(im); };
+    r.readAsDataURL(f);
+  });
+};
+$('moodMake').onclick = function(){
+  var w = $('moodWarn');
+  if(!moodChoice && refs.length === 0){ w.textContent = 'Выберите настроение или добавьте своё фото-референс.'; w.classList.add('on'); return; }
+  w.classList.remove('on');
+  var name = moodChoice ? moodChoice.n : 'свой референс';
+  var info = 'Настроение: ' + name + '. Бюджет ' + $('budget').value + ' ₽. Повод: ' + $('occ').value + '. Референсов: ' + refs.length;
+  newOrder('Заказ: по настроению', info, moodChoice ? moodChoice.colors : ['#e48aa8','#f4f1f7','#7fa58f','#f2c6a0'], 'spray', {pack:'kraft', packC:'br', tis:'1', tisC:'lp', ribbon:'twine', ribC:'br'});
+  var note = $('note').value.trim(); if(note) addMsg('me', note);
+  refs.forEach(function(src){ addMsg('me', 'Мой референс', src); });
+};
+
+$('send').onclick = sendText;
+$('msgText').onkeydown = function(e){ if(e.key === 'Enter') sendText(); };
+$('attachBtn').onclick = function(){ $('attach').click(); };
+$('attach').onchange = function(e){ attachFile(e.target.files[0]); e.target.value = ''; };
+$('approve').onclick = function(){ addMsg('me', 'Всё отлично, утверждаю!'); setStatus(3, 'Клиент утвердил букет. Можно передавать курьеру.'); };
+$('changes').onclick = function(){
+  var t = $('msgText').value.trim();
+  if(!t){ alert('Напишите в поле сообщения, что поменять.'); return; }
+  $('msgText').value = ''; addMsg('me', t); setStatus(1, 'Клиент просит правки. Заказ вернулся в сборку.');
+};
+
+document.querySelectorAll('#tabs button').forEach(function(b){ b.onclick = function(){ go(b.dataset.tab); }; });
+window.onhashchange = function(){ var h = location.hash.slice(1); if(['constructor','mood','order'].indexOf(h) > -1) go(h); };
+draw();
+var start = location.hash.slice(1);
+go(['constructor','mood','order'].indexOf(start) > -1 ? start : 'constructor');
+</script>
+</body>
+</html>
